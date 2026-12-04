@@ -1,342 +1,210 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ClipNBurn Analytics</title>
-<style>
-* { box-sizing: border-box; }
-body {
-  background: #100912;
-  color: white;
-  font-family: Arial, sans-serif;
-  margin: 0;
-  padding: 24px;
-}
-h1 { color: #f36acd; }
-h2 { font-size: 18px; }
-.panel {
-  background: #201127;
-  border: 1px solid #50304f;
-  border-radius: 14px;
-  padding: 20px;
-  margin-bottom: 20px;
-  overflow-x: auto;
-}
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
-  gap: 15px;
-}
-.value {
-  font-size: 32px;
-  font-weight: bold;
-  color: #f36acd;
-  margin: 12px 0;
-}
-input, button {
-  padding: 12px;
-  border-radius: 8px;
-  border: 1px solid #50304f;
-  font-size: 14px;
-}
-input {
-  background: #100912;
-  color: white;
-  width: 100%;
-  margin-bottom: 12px;
-}
-button {
-  background: #a51a87;
-  color: white;
-  cursor: pointer;
-}
-button:hover { background: #bd39f1; }
-button:disabled { opacity: .5; cursor: wait; }
-#login { max-width: 400px; margin: 80px auto; }
-#dashboard { max-width: 1400px; margin: auto; }
-[hidden] { display: none !important; }
-progress {
-  width: 100%;
-  height: 15px;
-  accent-color: #f36acd;
-}
-table {
-  border-collapse: collapse;
-  width: 100%;
-}
-td, th {
-  padding: 12px;
-  text-align: left;
-  border-bottom: 1px solid #50304f;
-}
-th { color: #f36acd; }
-small { color: #bba6c5; }
-.status { color: #65df9b; }
-.error { color: #ff8298; }
-footer {
-  text-align: center;
-  margin: 30px;
-  color: white;
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <title>ClipNBurn | Beta Analytics</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#f4f1ee;background:#0d0e11;font-synthesis:none;--bg:#0d0e11;--surface:#15171b;--surface2:#1b1e23;--line:#292c32;--muted:#999da6;--soft:#c7c9ce;--accent:#ff754d;--accent2:#ff9b6b;--green:#68d6a2;--red:#ff7185;--yellow:#f0c56a}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 70% -20%,#2b1716 0,transparent 38%),var(--bg)}button,input{font:inherit}button{cursor:pointer}.shell{min-height:100vh;display:grid;grid-template-columns:248px 1fr}.rail{padding:28px 18px;border-right:1px solid var(--line);background:rgba(17,18,21,.88);display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:12px;padding:4px 10px 32px}.mark{width:39px;height:39px;border-radius:12px;display:grid;place-items:center;font-weight:900;letter-spacing:-2px;color:#1a1110;background:linear-gradient(145deg,#ffb17c,var(--accent));box-shadow:0 8px 28px #ff754d25}.brand strong{display:block;font-size:14px;letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.rail-label{color:#71757e;text-transform:uppercase;font-size:10px;letter-spacing:.14em;padding:0 11px 10px}.rail-item{display:block;text-decoration:none;padding:11px 12px;margin:2px 0;border-radius:9px;color:#c5c7cc;font-size:13px;transition:background .15s,color .15s}.rail-item:hover{background:#202226;color:#fff}.rail-item.active{background:#27201f;color:#ff9b78}.rail-item span{display:inline-block;width:22px;margin-right:7px;color:inherit;text-align:center}.rail-foot{margin-top:auto;padding:16px 10px;color:#787c84;font-size:11px;line-height:1.6}.main{min-width:0;padding:34px clamp(20px,4vw,56px) 48px;max-width:1600px;width:100%;margin:auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:30px}.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}.topbar h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.04em;margin:7px 0 5px}.subtitle{margin:0;color:var(--muted);font-size:13px}.actions{display:flex;gap:9px;align-items:center}.btn{border:1px solid #34373d;background:#1a1c20;color:#ebe9e6;border-radius:9px;padding:10px 14px;font-size:12px;font-weight:650;transition:.15s}.btn:hover{border-color:#6b4a40;background:#24211f}.btn.primary{background:var(--accent);color:#1c1110;border-color:var(--accent)}.btn.primary:hover{background:#ff8a65}.btn:disabled{opacity:.55;cursor:wait}.signal{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:11px}.dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 10px #68d6a277}.grid{display:grid;gap:14px}.metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.card,.panel{background:linear-gradient(155deg,#191b20,#141518);border:1px solid var(--line);border-radius:14px}.metric{padding:18px 19px;position:relative;overflow:hidden}.metric:after{content:"";position:absolute;right:-27px;top:-31px;width:90px;height:90px;border-radius:50%;background:#ff754d0c}.metric-label{color:#a6a8af;font-size:11px}.metric-value{font-size:30px;font-weight:740;letter-spacing:-.05em;margin:10px 0 5px}.metric-note{color:#777b84;font-size:11px}.metric.accent .metric-value{color:var(--accent2)}.section-grid{grid-template-columns:1.15fr .85fr;margin-bottom:18px}.panel{padding:20px;min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}.panel h2{font-size:14px;margin:0 0 5px;letter-spacing:-.01em}.panel-head p{margin:0;color:var(--muted);font-size:11px}.tag{border:1px solid #383b42;color:#aeb1b8;border-radius:20px;padding:5px 9px;font-size:10px;white-space:nowrap}.ops{display:grid;gap:15px}.op-row{display:grid;grid-template-columns:90px 1fr auto;gap:13px;align-items:center}.op-name{font-size:12px;color:#dad9d6}.op-values{font-size:11px;color:#a0a3aa;text-align:right;white-space:nowrap}.bar{height:7px;background:#292c31;border-radius:8px;overflow:hidden;display:flex}.bar i{height:100%;display:block}.bar .ok{background:var(--green)}.bar .fail{background:var(--red)}.bar .cancel{background:#6e727c}.hardware-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hardware-item{background:#111316;border:1px solid #24272c;border-radius:10px;padding:12px;min-width:0}.hardware-item small{display:block;color:#81858e;font-size:10px;margin-bottom:6px}.hardware-item strong{font-size:12px;font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.table-panel{padding:0;overflow:hidden;margin-bottom:18px}.table-panel .panel-head{padding:20px 20px 0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;padding:11px 18px;border-top:1px solid #25282e;font-size:11px}th{color:#888c95;font-weight:600}td{color:#d5d5d4}.badge{display:inline-block;border-radius:20px;padding:4px 8px;background:#25272d;color:#b6b8bf;font-size:10px}.badge.good{background:#14271f;color:var(--green)}.badge.bad{background:#2c191d;color:var(--red)}.badge.warn{background:#292419;color:var(--yellow)}.empty{text-align:center;color:#8c9098;padding:24px}.status{min-height:18px;color:var(--muted);font-size:11px;margin:9px 0}.status.error{color:var(--red)}.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}.login{width:min(430px,100%);padding:30px;background:#17191d;border:1px solid #2c2f35;border-radius:18px;box-shadow:0 24px 90px #0008}.login .brand{padding:0 0 25px}.login h1{font-size:24px;letter-spacing:-.04em;margin:0 0 7px}.login p{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 22px}.field{margin:13px 0}.field label{display:block;color:#b9bbc1;font-size:11px;margin-bottom:7px}.field input{width:100%;border:1px solid #363940;background:#101114;color:#f5f3f0;border-radius:9px;padding:12px;outline:none}.field input:focus{border-color:var(--accent)}.login .btn{width:100%;padding:12px}.login small{display:block;color:#777b84;font-size:10px;margin-top:14px;line-height:1.5}[hidden]{display:none!important}
+    @media(max-width:1100px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.section-grid{grid-template-columns:1fr}}
+    @media(max-width:720px){.shell{grid-template-columns:1fr}.rail{display:none}.main{padding:23px 16px 34px}.topbar{align-items:flex-start;flex-direction:column}.actions{width:100%}.actions .btn{flex:1}.metrics{gap:9px}.metric{padding:14px}.metric-value{font-size:25px}.panel{padding:16px}.table-panel{padding:0}.table-panel .panel-head{padding:16px 16px 0}.op-row{grid-template-columns:72px 1fr}.op-values{grid-column:2;text-align:left;margin-top:-7px}.hardware-grid{grid-template-columns:1fr 1fr}}
+  </style>
 </head>
 <body>
-
-<section id="login" class="panel">
-  <h1>ClipNBurn</h1>
-  <p>Private Analytics Dashboard</p>
-  <form id="loginForm">
-    <input id="email" type="email"
-      placeholder="Administrator email" required>
-    <input id="password" type="password"
-      placeholder="Password" required>
-    <button id="loginButton" type="submit">
-      Sign In
-    </button>
-  </form>
-  <p id="loginError" class="error"></p>
-</section>
-
-<main id="dashboard" hidden>
-  <h1>ClipNBurn Analytics</h1>
-  <p>0.1.0 Beta · Developer Dashboard</p>
-  <button id="refresh">Refresh</button>
-  <button id="logout">Sign Out</button>
-  <p id="status"></p>
-
-  <div id="metrics" class="grid"></div>
-
-  <section class="panel">
-    <h2>Hardware Monitor</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Tester ID</th>
-          <th>Windows</th>
-          <th>CPU</th>
-          <th>GPU</th>
-          <th>RAM</th>
-          <th>Version</th>
-        </tr>
-      </thead>
-      <tbody id="hardware"></tbody>
-    </table>
+  <section id="loginView" class="login-wrap">
+    <form id="loginForm" class="login">
+      <div class="brand"><div class="mark">C/B</div><div><strong>CLIPNBURN</strong><small>BETA ANALYTICS</small></div></div>
+      <h1>Private dashboard</h1>
+      <p>Sign in with the dashboard administrator account to view beta activity and diagnostics.</p>
+      <div class="field"><label for="email">Administrator email</label><input id="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+      <button id="loginButton" class="btn primary" type="submit">Sign in</button>
+      <div id="loginError" class="status error" role="alert"></div>
+      <small>Access is checked by Supabase row-level security. The publishable key in this page cannot read analytics on its own.</small>
+    </form>
   </section>
 
-  <section class="panel">
-    <h2>Crash & Error Monitor</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Version</th>
-          <th>Type</th>
-          <th>Reason</th>
-          <th>Occurrences</th>
-        </tr>
-      </thead>
-      <tbody id="errors"></tbody>
-    </table>
-  </section>
+  <div id="appView" class="shell" hidden>
+    <aside class="rail">
+      <div class="brand"><div class="mark">C/B</div><div><strong>CLIPNBURN</strong><small>BETA ANALYTICS</small></div></div>
+      <div class="rail-label">Workspace</div>
+      <a class="rail-item active" href="#metrics" aria-current="page"><span>?</span>Overview</a>
+      <a class="rail-item" href="#tester-systems"><span>?</span>Tester systems</a>
+      <a class="rail-item" href="#errors-scans"><span>?</span>Errors &amp; scans</a>
+      <div class="rail-foot">0.1.0 Beta<br>Anonymous opt-in diagnostics<br>Admin access only</div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">Beta operations</div><h1>Analytics overview</h1><p class="subtitle">Adoption, VOD scans, exports and stability signals.</p></div>
+        <div class="actions"><span class="signal"><i class="dot"></i><span id="connection">Connecting</span></span><button id="refresh" class="btn">Refresh</button><button id="logout" class="btn">Sign out</button></div>
+      </header>
+      <div id="status" class="status" role="status"></div>
+      <section id="metrics" class="grid metrics" aria-label="Key metrics"></section>
+      <section class="grid section-grid">
+        <div class="panel">
+          <div class="panel-head"><div><h2>Workflow outcomes</h2><p>Successful, failed and cancelled jobs received by the server.</p></div><span class="tag">All time</span></div>
+          <div id="operations" class="ops"></div>
+        </div>
+        <div class="panel">
+          <div id="tester-systems" class="panel-head"><div><h2>Latest tester hardware</h2><p>One latest session snapshot per installation.</p></div><span id="testerCount" class="tag">0 testers</span></div>
+          <div id="hardware" class="hardware-grid"></div>
+        </div>
+      </section>
+      <section id="errors-scans" class="panel table-panel">
+        <div class="panel-head"><div><h2>Recent diagnostics</h2><p>Most recent scan and error events. No media or raw error text is sent.</p></div><span class="tag">Latest 40</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Received</th><th>Version</th><th>Event</th><th>Detail</th><th>Reason</th><th>Duration</th></tr></thead><tbody id="events"></tbody></table></div>
+      </section>
+      <footer class="status">ClipNBurn � Private beta telemetry � Installation counts are not verified people.</footer>
+    </main>
+  </div>
 
-  <footer>
-    <b>Developed by:</b> <i>@deverror101</i>
-  </footer>
-</main>
+  <script>
+    'use strict';
+    const SUPABASE_URL = 'https://lyytuzvnkrtxxmtjpdje.supabase.co';
+    const PUBLISHABLE_KEY = 'sb_publishable_YzTmD764UUqe4wcX08qzGA_X9C-SCpU';
+    const ADMIN_USER_ID = '62050dc9-582f-4646-b5ca-a82f9e09c33f';
+    const $ = id => document.getElementById(id);
+    let accessToken = '';
+    let refreshTimer = 0;
+    let busy = false;
+    let generation = 0;
 
-<script>
-const URL = "https://lyytuzvnkrtxxmtjpdje.supabase.co";
-const KEY = "sb_publishable_YzTmD764UUqe4wcX08qzGA_X9C-SCpU";
-const ADMIN = "62050dc9-582f-4646-b5ca-a82f9e09c33f";
-
-const el = id => document.getElementById(id);
-let token = null;
-let timer = null;
-let busy = false;
-let generation = 0;
-
-async function request(path, options = {}) {
-  const headers = {
-    apikey: KEY,
-    "Content-Type": "application/json"
-  };
-
-  if (token) headers.Authorization = "Bearer " + token;
-
-  const response = await fetch(URL + path, {
-    ...options, headers, cache: "no-store"
-  });
-
-  if (!response.ok) {
-    const error = new Error("Request failed: " + response.status);
-    error.status = response.status;
-    throw error;
-  }
-
-  if (response.status === 204) return null;
-  return response.json();
-}
-
-el("loginForm").onsubmit = async event => {
-  event.preventDefault();
-  el("loginButton").disabled = true;
-  el("loginError").textContent = "";
-
-  try {
-    const data = await request(
-      "/auth/v1/token?grant_type=password",
-      {
-        method: "POST",
-        body: JSON.stringify({
-          email: el("email").value,
-          password: el("password").value
-        })
+    async function api(path, options = {}) {
+      const headers = { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' };
+      if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+      const response = await fetch(`${SUPABASE_URL}${path}`, { ...options, headers, cache: 'no-store', credentials: 'omit' });
+      if (!response.ok) {
+        const error = new Error(`Request failed (${response.status})`);
+        error.status = response.status;
+        throw error;
       }
-    );
-
-    if (data.user.id !== ADMIN) {
-      throw new Error("Administrator access required.");
+      if (response.status === 204) return null;
+      return response.json();
     }
 
-    token = data.access_token;
-    generation++;
-    el("login").hidden = true;
-    el("dashboard").hidden = false;
-    await loadDashboard();
-    if (token) timer = setInterval(loadDashboard, 30000);
+    function metric(label, value, note, accent = false) {
+      const card = document.createElement('article');
+      card.className = `card metric${accent ? ' accent' : ''}`;
+      const title = document.createElement('div'); title.className = 'metric-label'; title.textContent = label;
+      const number = document.createElement('div'); number.className = 'metric-value'; number.textContent = value ?? '-';
+      const hint = document.createElement('div'); hint.className = 'metric-note'; hint.textContent = note;
+      card.append(title, number, hint); $('metrics').append(card);
+    }
 
-  } catch (error) {
-    el("loginError").textContent = error.message;
-  } finally {
-    el("password").value = "";
-    el("loginButton").disabled = false;
-  }
-};
+    function td(row, value, className = '') {
+      const cell = document.createElement('td');
+      if (className) { const badge = document.createElement('span'); badge.className = `badge ${className}`; badge.textContent = value ?? '-'; cell.append(badge); }
+      else cell.textContent = value ?? '-';
+      row.append(cell);
+    }
 
-function metric(label, value, target) {
-  const card = document.createElement("div");
-  card.className = "panel";
+    function number(value) { const n = Number(value); return Number.isFinite(n) ? n : 0; }
+    function duration(ms) { const n = number(ms); return n ? `${(n / 1000).toFixed(n < 10000 ? 1 : 0)} s` : '-'; }
+    function time(value) { const date = new Date(value); return Number.isNaN(date.getTime()) ? '-' : date.toLocaleString(); }
 
-  const title = document.createElement("small");
-  title.textContent = label;
+    function operation(label, ok, failed, cancelled, extra = '') {
+      const total = ok + failed + cancelled;
+      const row = document.createElement('div'); row.className = 'op-row';
+      const name = document.createElement('div'); name.className = 'op-name'; name.textContent = label;
+      const bar = document.createElement('div'); bar.className = 'bar'; bar.setAttribute('aria-label', `${ok} successful, ${failed} failed, ${cancelled} cancelled`);
+      for (const [cls, value] of [['ok', ok], ['fail', failed], ['cancel', cancelled]]) {
+        const segment = document.createElement('i'); segment.className = cls; segment.style.width = `${total ? value / total * 100 : 0}%`; bar.append(segment);
+      }
+      const values = document.createElement('div'); values.className = 'op-values'; values.textContent = `${ok} ok � ${failed} failed � ${cancelled} cancelled${extra ? ` � avg ${extra}` : ''}`;
+      row.append(name, bar, values); $('operations').append(row);
+    }
 
-  const number = document.createElement("div");
-  number.className = "value";
-  number.textContent = target
-    ? value + " / " + target
-    : value;
+    function render(summary, hardware, errors) {
+      const d = summary?.[0];
+      if (!d) throw new Error('No dashboard summary was returned.');
+      $('metrics').replaceChildren();
+      metric('Beta installations', number(d.testers), 'Unique opted-in installation IDs', true);
+      metric('Active hours', number(d.active_hours).toFixed(1), 'Foreground or active-job time');
+      metric('Sessions', number(d.sessions), 'App sessions received');
+      metric('Reported crashes', number(d.crashed_sessions), 'Crash reports received', true);
+      $('operations').replaceChildren();
+      operation('VOD scans', number(d.vod_scans_ok), number(d.vod_scans_failed), number(d.vod_scans_cancelled), duration(d.vod_scan_avg_ms));
+      operation('All scans', number(d.scans_ok), number(d.scans_failed), number(d.scans_cancelled));
+      operation('Exports', number(d.exports_ok), number(d.exports_failed), number(d.exports_cancelled));
+      operation('Captions', number(d.captions_ok), number(d.captions_failed), number(d.captions_cancelled));
+      $('hardware').replaceChildren();
+      $('testerCount').textContent = `${hardware.length} tester${hardware.length === 1 ? '' : 's'}`;
+      if (!hardware.length) { $('hardware').innerHTML = '<div class="empty">No tester sessions yet.</div>'; }
+      for (const item of hardware) {
+        const hw = item.hardware || {};
+        const card = document.createElement('div'); card.className = 'hardware-item';
+        for (const [label, value] of [['Windows', hw.os], ['CPU', hw.cpu], ['GPU', hw.gpu], ['RAM', hw.ram_gb ? `${hw.ram_gb} GB` : 'Unknown']]) {
+          const wrap = document.createElement('div'); wrap.style.marginBottom = '9px';
+          const title = document.createElement('small'); title.textContent = label;
+          const text = document.createElement('strong'); text.title = value || 'Unknown'; text.textContent = value || 'Unknown';
+          wrap.append(title, text); card.append(wrap);
+        }
+        $('hardware').append(card);
+      }
+      $('events').replaceChildren();
+      if (!errors.length) { const row = document.createElement('tr'); const cell = document.createElement('td'); cell.colSpan = 6; cell.className = 'empty'; cell.textContent = 'No recent diagnostics.'; row.append(cell); $('events').append(row); }
+      for (const event of errors) {
+        const row = document.createElement('tr');
+        td(row, time(event.received_at)); td(row, event.version);
+        const kind = event.kind || 'unknown'; const status = kind.endsWith('_error') || kind === 'crash' || kind === 'job_error' ? 'bad' : kind.endsWith('_cancelled') ? 'warn' : 'good';
+        td(row, kind.replaceAll('_', ' '), status); td(row, event.detail === 'vod' ? 'VOD scan' : event.detail || '-'); td(row, event.reason || '-'); td(row, duration(event.duration_ms));
+        $('events').append(row);
+      }
+    }
 
-  card.append(title, number);
+    async function loadDashboard() {
+      if (!accessToken || busy) return;
+      busy = true; const current = generation; $('refresh').disabled = true;
+      try {
+        const [summary, hardware, events] = await Promise.all([
+          api('/rest/v1/beta_dashboard?select=*'),
+          api('/rest/v1/beta_hardware?select=installation_id,version,hardware,received_at&order=received_at.desc'),
+          api('/rest/v1/beta_events?select=received_at,version,kind,reason,duration_ms,detail&kind=in.(scan_ok,scan_error,scan_cancelled,export_error,captions_error,crash,job_error)&order=received_at.desc&limit=40')
+        ]);
+        if (!accessToken || current !== generation) return;
+        render(summary, hardware, events);
+        $('connection').textContent = 'Live � refreshed just now';
+        $('status').className = 'status'; $('status').textContent = `Last updated ${new Date().toLocaleTimeString()}`;
+      } catch (error) {
+        if (current !== generation) return;
+        if (error.status === 401 || error.status === 403) {
+          await signOut(false);
+          $('loginError').textContent = 'Session expired or access denied. Sign in again.';
+        } else {
+          $('connection').textContent = 'Connection issue';
+          $('status').className = 'status error'; $('status').textContent = `${error.message}. Check that the security migration is applied.`;
+        }
+      } finally { busy = false; $('refresh').disabled = false; }
+    }
 
-  if (target) {
-    const progress = document.createElement("progress");
-    progress.max = target;
-    progress.value = Math.min(value, target);
-    card.append(progress);
-  }
+    async function signOut(revoke = true) {
+      const token = accessToken; generation++;
+      if (revoke && token) { try { await api('/auth/v1/logout', { method: 'POST', signal: AbortSignal.timeout(5000) }); } catch (_) { /* Clear this browser session even if the server is unreachable. */ } }
+      accessToken = ''; clearInterval(refreshTimer); refreshTimer = 0;
+      $('metrics').replaceChildren(); $('operations').replaceChildren(); $('hardware').replaceChildren(); $('events').replaceChildren();
+      $('connection').textContent = 'Signed out'; $('appView').hidden = true; $('loginView').hidden = false; $('password').value = '';
+    }
 
-  el("metrics").append(card);
-}
-
-function row(table, values) {
-  const tr = document.createElement("tr");
-  values.forEach(value => {
-    const td = document.createElement("td");
-    td.textContent = value ?? "Unknown";
-    tr.append(td);
-  });
-  el(table).append(tr);
-}
-
-async function loadDashboard() {
-  if (!token || busy) return;
-  busy = true;
-  const current = generation;
-
-  try {
-    const [summary, hardware, errors] = await Promise.all([
-      request("/rest/v1/beta_dashboard?select=*"),
-      request("/rest/v1/beta_hardware?select=*"),
-      request("/rest/v1/beta_errors?select=*&order=occurrences.desc")
-    ]);
-
-    if (!token || current !== generation) return;
-    const d = summary[0];
-
-    if (!d) throw new Error("No dashboard data returned.");
-
-    el("metrics").replaceChildren();
-
-    metric("Beta Testers", d.testers, 20);
-    metric("Active Hours", d.active_hours, 100);
-    metric("Total Sessions", d.sessions);
-    metric("Reported Crashes", d.crashed_sessions);
-    metric("Successful Scans", d.scans_ok);
-    metric("Failed Scans", d.scans_failed);
-    metric("Successful Exports", d.exports_ok);
-    metric("Failed Exports", d.exports_failed);
-    metric("Successful Captions", d.captions_ok);
-    metric("Failed Captions", d.captions_failed);
-    metric("Job Errors", d.job_errors);
-
-    el("hardware").replaceChildren();
-
-    hardware.forEach(h => {
-      const hw = h.hardware || {};
-      row("hardware", [
-        h.installation_id.slice(0, 8),
-        hw.os, hw.cpu, hw.gpu,
-        hw.ram_gb ? hw.ram_gb + " GB" : "Unknown",
-        h.version
-      ]);
+    $('loginForm').addEventListener('submit', async event => {
+      event.preventDefault(); $('loginButton').disabled = true; $('loginError').textContent = '';
+      try {
+        const data = await api('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: $('email').value.trim(), password: $('password').value }) });
+        if (data.user?.id !== ADMIN_USER_ID) { accessToken = data.access_token; await signOut(); throw new Error('Administrator access required.'); }
+        accessToken = data.access_token; generation++; $('loginView').hidden = true; $('appView').hidden = false;
+        await loadDashboard(); if (accessToken) refreshTimer = setInterval(loadDashboard, 30000);
+      } catch (error) { $('loginError').textContent = error.message; }
+      finally { $('password').value = ''; $('loginButton').disabled = false; }
     });
-
-    el("errors").replaceChildren();
-
-    if (!errors.length) {
-      row("errors", ["—", "—", "No reported errors", 0]);
-    }
-
-    errors.forEach(e => {
-      row("errors", [
-        e.version, e.kind, e.reason, e.occurrences
-      ]);
-    });
-
-    el("status").className = "status";
-    el("status").textContent =
-      "Connected · Auto-refresh every 30 seconds · Updated "
-      + new Date().toLocaleTimeString();
-
-  } catch (error) {
-    if (current !== generation) return;
-
-    if (error.status === 401 || error.status === 403) {
-      signOut();
-      el("loginError").textContent =
-        "Session expired or access denied. Sign in again.";
-    } else {
-      el("status").className = "error";
-      el("status").textContent = error.message;
-    }
-  } finally {
-    busy = false;
-  }
-}
-
-function signOut() {
-  generation++;
-  token = null;
-  clearInterval(timer);
-  el("metrics").replaceChildren();
-  el("hardware").replaceChildren();
-  el("errors").replaceChildren();
-  el("dashboard").hidden = true;
-  el("login").hidden = false;
-}
-
-el("refresh").onclick = loadDashboard;
-el("logout").onclick = signOut;
-</script>
+    $('refresh').addEventListener('click', loadDashboard);
+    $('logout').addEventListener('click', () => signOut());
+    document.querySelectorAll('.rail-item').forEach(link => link.addEventListener('click', () => {
+      document.querySelectorAll('.rail-item').forEach(item => { item.classList.remove('active'); item.removeAttribute('aria-current'); });
+      link.classList.add('active'); link.setAttribute('aria-current', 'page');
+    }));
+  </script>
 </body>
 </html>
+
