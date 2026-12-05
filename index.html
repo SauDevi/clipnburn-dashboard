@@ -77,7 +77,8 @@
     let accessToken = '';
     let refreshTimer = 0;
     let busy = false;
-    let generation = 0;\n    let diagnosticRows=[], installationRows=[], selectedTester='', selectedFingerprint='';
+    let generation = 0;
+    let diagnosticRows=[], installationRows=[], selectedTester='', selectedFingerprint='';
 
     async function api(path, options = {}) {
       const headers = { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' };
@@ -175,7 +176,8 @@
     async function resolveGroup(){const rows=diagnosticRows.filter(x=>x.fingerprint===selectedFingerprint);if(!rows.length)return;const v=!rows.some(x=>x.is_resolved);try{await api('/rest/v1/beta_diagnostics?fingerprint=eq.'+encodeURIComponent(selectedFingerprint),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({is_resolved:v,resolved_at:v?new Date().toISOString():null})});rows.forEach(x=>x.is_resolved=v);$('reportModal').close();renderDiag()}catch(e){$('status').textContent='Could not update status: '+e.message}}
     async function copyReport(){const g=grouped().find(x=>x.key===selectedFingerprint);if(!g)return;const r=g.r;const s='ClipNBurn diagnostic report\\nInstallation: '+r.installation_id+'\\nError: '+r.exception_type+': '+r.message+'\\nCategory: '+r.category+'\\nOperation: '+r.operation+'\\nComponent: '+r.component+'\\nSource: '+r.source_module+':'+r.source_line+'\\nBuild: '+r.app_version+' · '+r.build_id+'\\nCount: '+g.rows.length+'; first '+g.first+'; last '+g.last+'\\nHardware: '+JSON.stringify(r.hardware||{})+'\\nTraceback:\\n'+r.traceback;try{await navigator.clipboard.writeText(s);$('copyReport').textContent='Copied'}catch{$('status').textContent='Clipboard access is unavailable.'}}
     ['fTester','fHardware','fVersion','fCat','fFrom','fTo'].forEach(id=>$(id).addEventListener('input',renderDiag));$('closeReport').onclick=()=>$('reportModal').close();$('resolveReport').onclick=resolveGroup;$('copyReport').onclick=copyReport;$('clearTester').onclick=()=>{selectedTester='';$('testerHistory').hidden=true;renderDiag()};
-\n    async function loadDashboard() {
+
+    async function loadDashboard() {
       if (!accessToken || busy) return;
       busy=true; const current=generation; $('refresh').disabled=true;
       try {
