@@ -110,6 +110,11 @@
     }
 
     function number(value) { const n = Number(value); return Number.isFinite(n) ? n : 0; }
+    function eventDetail(event) {
+      const raw=event.detail||'';
+      try { const d=JSON.parse(raw); if(d && typeof d==='object') return [d.category,d.stage,d.twitch_code?'Twitch '+d.twitch_code:'',d.yt_dlp_version?'yt-dlp '+d.yt_dlp_version:'',d.requests_version?'requests '+d.requests_version:''].filter(Boolean).join(' · ')||'VOD scan'; } catch (_) {}
+      return raw==='vod'?'VOD scan':raw||'-';
+    }
     function duration(ms) { const n = number(ms); return n ? `${(n / 1000).toFixed(n < 10000 ? 1 : 0)} s` : '-'; }
     function time(value) { const date = new Date(value); return Number.isNaN(date.getTime()) ? '-' : date.toLocaleString(); }
 
@@ -158,7 +163,7 @@
         const row = document.createElement('tr');
         td(row, time(event.received_at)); td(row, event.version);
         const kind = event.kind || 'unknown'; const status = kind.endsWith('_error') || kind === 'crash' || kind === 'job_error' ? 'bad' : kind.endsWith('_cancelled') ? 'warn' : 'good';
-        td(row, kind.replaceAll('_', ' '), status); td(row, event.detail === 'vod' ? 'VOD scan' : event.detail || '-'); td(row, event.reason || '-'); td(row, duration(event.duration_ms));
+        td(row, kind.replaceAll('_', ' '), status); td(row, eventDetail(event)); td(row, event.reason || '-'); td(row, duration(event.duration_ms));
         $('events').append(row);
       }
     }
