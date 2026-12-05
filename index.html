@@ -184,7 +184,7 @@
         const [summary,hardware,events,diagnostics,installations]=await Promise.all([
           api('/rest/v1/beta_dashboard?select=*'),
           api('/rest/v1/beta_hardware?select=installation_id,version,hardware,received_at&order=received_at.desc'),
-          api('/rest/v1/beta_events?select=received_at,version,kind,reason,duration_ms,detail&kind=in.(scan_ok,scan_error,scan_cancelled,export_error,captions_error,crash,job_error)&order=received_at.desc&limit=40'),
+          api('/rest/v1/beta_events?select=id,installation_id,hardware,received_at,version,kind,reason,duration_ms,detail&kind=in.(scan_ok,scan_error,scan_cancelled,export_error,captions_error,crash,job_error)&order=received_at.desc&limit=40'),
           api('/rest/v1/beta_diagnostics?select=*&order=occurred_at.desc&limit=1000'),
           api('/rest/v1/beta_installations?select=*&order=last_seen_at.desc&limit=1000')
         ]);
@@ -201,6 +201,8 @@
       if (revoke && token) { try { await api('/auth/v1/logout', { method: 'POST', signal: AbortSignal.timeout(5000) }); } catch (_) { /* Clear this browser session even if the server is unreachable. */ } }
       accessToken = ''; clearInterval(refreshTimer); refreshTimer = 0;
       $('metrics').replaceChildren(); $('operations').replaceChildren(); $('hardware').replaceChildren(); $('events').replaceChildren();
+      diagnosticRows=[]; installationRows=[]; selectedTester=''; selectedFingerprint='';
+      $('diagRows').replaceChildren(); $('instRows').replaceChildren(); $('thRows').replaceChildren(); $('testerHistory').hidden=true; $('reportModal').close();
       $('connection').textContent = 'Signed out'; $('appView').hidden = true; $('loginView').hidden = false; $('password').value = '';
     }
 
