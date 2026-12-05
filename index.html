@@ -132,7 +132,7 @@
       metric('Beta installations', number(d.testers), 'Unique opted-in installation IDs', true);
       metric('Active hours', number(d.active_hours).toFixed(1), 'Foreground or active-job time');
       metric('Sessions', number(d.sessions), 'App sessions received');
-      metric('Reported crashes', number(d.crashed_sessions), 'Crash reports received', true);
+      metric('Reported crashes', number(d.crashed_sessions) + diagnosticRows.filter(r => r.category === 'crash').length, 'Legacy and detailed crash reports only', true);
       $('operations').replaceChildren();
       operation('VOD scans', number(d.vod_scans_ok), number(d.vod_scans_failed), number(d.vod_scans_cancelled), duration(d.vod_scan_avg_ms));
       operation('All scans', number(d.scans_ok), number(d.scans_failed), number(d.scans_cancelled));
