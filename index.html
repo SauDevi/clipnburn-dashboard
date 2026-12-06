@@ -113,6 +113,7 @@
     function eventDetail(event) {
       const raw=event.detail||'';
       try { const d=JSON.parse(raw); if(d && typeof d==='object') return [d.category,d.stage,d.twitch_code?'Twitch '+d.twitch_code:'',d.yt_dlp_version?'yt-dlp '+d.yt_dlp_version:'',d.requests_version?'requests '+d.requests_version:''].filter(Boolean).join(' · ')||'VOD scan'; } catch (_) {}
+      if(!raw && (event.kind==='scan_error'||event.kind==='scan_ok'||event.kind==='scan_cancelled')) return 'No scan diagnostics recorded by this app version';
       return raw==='vod'?'VOD scan':raw||'-';
     }
     function duration(ms) { const n = number(ms); return n ? `${(n / 1000).toFixed(n < 10000 ? 1 : 0)} s` : '-'; }
