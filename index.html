@@ -111,8 +111,8 @@
 
     function number(value) { const n = Number(value); return Number.isFinite(n) ? n : 0; }
     function eventDetail(event) {
-      const raw=event.detail||'';
-      try { const d=JSON.parse(raw); if(d && typeof d==='object') return [d.category,d.stage,d.twitch_code?'Twitch '+d.twitch_code:'',d.yt_dlp_version?'yt-dlp '+d.yt_dlp_version:'',d.requests_version?'requests '+d.requests_version:''].filter(Boolean).join(' · ')||'VOD scan'; } catch (_) {}
+      const raw=event.scan_diagnostics && Object.keys(event.scan_diagnostics).length ? JSON.stringify(event.scan_diagnostics) : event.detail||'';
+      try { const d=JSON.parse(raw); if(d && typeof d==='object') return [d.scan_type==='vod'?'VOD scan':event.detail==='vod'?'VOD scan':'',d.category,d.stage,d.twitch_code?'Twitch '+d.twitch_code:'',d.yt_dlp_version?'yt-dlp '+d.yt_dlp_version:'',d.requests_version?'requests '+d.requests_version:''].filter(Boolean).join(' · ')||'VOD scan'; } catch (_) {}
       if(!raw && (event.kind==='scan_error'||event.kind==='scan_ok'||event.kind==='scan_cancelled')) return 'No scan diagnostics recorded by this app version';
       return raw==='vod'?'VOD scan':raw||'-';
     }
@@ -127,7 +127,7 @@
       for (const [cls, value] of [['ok', ok], ['fail', failed], ['cancel', cancelled]]) {
         const segment = document.createElement('i'); segment.className = cls; segment.style.width = `${total ? value / total * 100 : 0}%`; bar.append(segment);
       }
-      const values = document.createElement('div'); values.className = 'op-values'; values.textContent = `${ok} ok � ${failed} failed � ${cancelled} cancelled${extra ? ` � avg ${extra}` : ''}`;
+      const values = document.createElement('div'); values.className = 'op-values'; values.textContent = `${ok} ok · ${failed} failed · ${cancelled} cancelled${extra ? ` · avg ${extra}` : ''}`;
       row.append(name, bar, values); $('operations').append(row);
     }
 
@@ -140,8 +140,10 @@
       metric('Sessions', number(d.sessions), 'App sessions received');
       metric('Reported crashes', number(d.crashed_sessions) + diagnosticRows.filter(r => r.category === 'crash').length, 'Legacy and detailed crash reports only', true);
       $('operations').replaceChildren();
-      operation('VOD scans', number(d.vod_scans_ok), number(d.vod_scans_failed), number(d.vod_scans_cancelled), duration(d.vod_scan_avg_ms));
+      operation('VOD scans (identified)', number(d.vod_scans_ok), number(d.vod_scans_failed), number(d.vod_scans_cancelled), duration(d.vod_scan_avg_ms));
       operation('All scans', number(d.scans_ok), number(d.scans_failed), number(d.scans_cancelled));
+      const unknown = Math.max(0, number(d.scans_ok)+number(d.scans_failed)+number(d.scans_cancelled)-number(d.vod_scans_ok)-number(d.vod_scans_failed)-number(d.vod_scans_cancelled));
+      if (unknown) { const note=document.createElement('p'); note.className='metric-note'; note.textContent=unknown+' scan outcomes are not identified as VOD scans. Historical records may lack scan type; no counts are inferred.'; $('operations').append(note); }
       operation('Exports', number(d.exports_ok), number(d.exports_failed), number(d.exports_cancelled));
       operation('Captions', number(d.captions_ok), number(d.captions_failed), number(d.captions_cancelled));
       $('hardware').replaceChildren();
@@ -163,7 +165,7 @@
       for (const event of errors) {
         const row = document.createElement('tr');
         td(row, time(event.received_at)); td(row, event.version);
-        const kind = event.kind || 'unknown'; const status = kind.endsWith('_error') || kind === 'crash' || kind === 'job_error' ? 'bad' : kind.endsWith('_cancelled') ? 'warn' : 'good';
+        const kind = event.kind || 'unknown'; const status = kind.endsWith('_error') || kind === 'crash' || kind === 'job_error' || kind === 'install_failed' ? 'bad' : kind.endsWith('_cancelled') ? 'warn' : 'good';
         td(row, kind.replaceAll('_', ' '), status); td(row, eventDetail(event)); td(row, event.reason || '-'); td(row, duration(event.duration_ms));
         $('events').append(row);
       }
@@ -190,7 +192,7 @@
         const [summary,hardware,events,diagnostics,installations]=await Promise.all([
           api('/rest/v1/beta_dashboard?select=*'),
           api('/rest/v1/beta_hardware?select=installation_id,version,hardware,received_at&order=received_at.desc'),
-          api('/rest/v1/beta_events?select=id,installation_id,hardware,received_at,version,kind,reason,duration_ms,detail&kind=in.(scan_ok,scan_error,scan_cancelled,export_error,captions_error,crash,job_error)&order=received_at.desc&limit=40'),
+          api('/rest/v1/beta_events?select=id,installation_id,hardware,received_at,version,kind,reason,duration_ms,detail,scan_diagnostics&kind=in.(scan_ok,scan_error,scan_cancelled,export_error,captions_error,crash,job_error,install_failed)&order=received_at.desc&limit=40'),
           api('/rest/v1/beta_diagnostics?select=*&order=occurred_at.desc&limit=1000'),
           api('/rest/v1/beta_installations?select=*&order=last_seen_at.desc&limit=1000')
         ]);
