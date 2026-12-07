@@ -33,6 +33,7 @@
       <div class="rail-label">Workspace</div>
       <a class="rail-item active" href="#metrics" aria-current="page"><span>?</span>Overview</a>
       <a class="rail-item" href="#tester-systems"><span>?</span>Tester systems</a>
+      <a class="rail-item" href="#tester-software"><span>?</span>Tester software</a>
       <a class="rail-item" href="#errors-scans"><span>?</span>Errors &amp; scans</a>
       <div class="rail-foot">0.1.0 Beta<br>Anonymous opt-in diagnostics<br>Admin access only</div>
     </aside>
@@ -61,6 +62,7 @@
       <section class="panel table-panel"><div class="panel-head"><div><h2>Detailed error reports</h2><p>Identical reports are grouped. Select a row to inspect sanitized diagnostics.</p></div><span id="diagCount" class="tag">0 reports</span></div>
       <div class="af"><input id="fTester" placeholder="Tester nickname or install ID"><input id="fHardware" placeholder="CPU, GPU, RAM or OS"><input id="fVersion" placeholder="Version or build"><select id="fCat"><option value="">All error types</option></select><input id="fFrom" type="date"><input id="fTo" type="date"></div>
       <div class="table-wrap"><table><thead><tr><th>Last occurrence</th><th>Tester</th><th>Error summary</th><th>Operation</th><th>Build</th><th>Count</th><th>Status</th></tr></thead><tbody id="diagRows"></tbody></table></div></section>
+      <section id="tester-software" class="panel table-panel"><div class="panel-head"><div><h2>Tester software &amp; versions</h2><p>Latest reported ClipNBurn version and Windows information per opted-in installation. Includes legacy session reports; not a live inventory of installed software.</p></div><span id="softwareCount" class="tag">0 installations</span></div><div id="softwareVersions" style="padding:12px 20px 4px" aria-label="Reported version distribution"></div><div class="table-wrap"><table><thead><tr><th>Tester</th><th>Installation ID</th><th>ClipNBurn version</th><th>Build ID</th><th>Operating system</th><th>Last reported</th></tr></thead><tbody id="softwareRows"></tbody></table></div></section>
       <section class="panel table-panel"><div class="panel-head"><div><h2>Tester activity</h2><p>Installation history, hardware and administrator aliases.</p></div><span id="instCount" class="tag">0 installations</span></div><div class="table-wrap"><table><thead><tr><th>Nickname / alias</th><th>Installation ID</th><th>Hardware</th><th>Version</th><th>Errors</th><th>Last seen</th><th>Admin alias</th></tr></thead><tbody id="instRows"></tbody></table></div></section>
       <section id="testerHistory" class="panel table-panel" hidden><div class="panel-head"><div><h2 id="thTitle">Tester history</h2><p id="thSub"></p></div><button id="clearTester" class="btn">Clear filter</button></div><div class="table-wrap"><table><thead><tr><th>Occurred</th><th>Type</th><th>Summary</th><th>Operation</th><th>Build</th></tr></thead><tbody id="thRows"></tbody></table></div></section>
       <dialog id="reportModal" class="report"><div class="panel-head"><div><div class="eyebrow">Diagnostic report</div><h2 id="rTitle">Report</h2><p id="rSub"></p></div><button id="closeReport" class="btn">Close</button></div><div id="rBody"></div><div class="dialogactions"><button id="copyReport" class="btn">Copy diagnostic report</button><button id="resolveReport" class="btn primary">Mark resolved</button></div></dialog>
@@ -131,6 +133,20 @@
       row.append(name, bar, values); $('operations').append(row);
     }
 
+    function softwareInventory(hardware,installations){
+ const byId=new Map();
+ const valid=v=>typeof v==='string'&&v.trim()?v.trim():'';
+ const ts=v=>{const n=Date.parse(v);return Number.isFinite(n)?n:-Infinity};
+ for(const h of hardware||[]){if(!h.installation_id)continue;const old=byId.get(h.installation_id);if(old&&ts(old.sessionAt)>ts(h.received_at))continue;byId.set(h.installation_id,{id:h.installation_id,name:'',alias:'',version:valid(h.version),versionAt:h.received_at,build:'',os:valid(h.hardware?.os),osAt:h.received_at,last:h.received_at,sessionAt:h.received_at});}
+ for(const i of installations||[]){if(!i.installation_id)continue;const row=byId.get(i.installation_id)||{id:i.installation_id,name:'',alias:'',version:'',versionAt:null,build:'',os:'',osAt:null,last:null};row.name=valid(i.nickname);row.alias=valid(i.admin_alias);
+ const v=valid(i.app_version),os=valid(i.hardware?.os),seen=i.last_seen_at;
+ if(v&&(!row.version||ts(seen)>=ts(row.versionAt))){row.version=v;row.versionAt=seen;row.build=valid(i.build_id);}
+ else if(v===row.version&&!row.build){row.build=valid(i.build_id);}
+ if(os&&(!row.os||ts(seen)>=ts(row.osAt))){row.os=os;row.osAt=seen;}
+ if(ts(seen)>ts(row.last))row.last=seen;byId.set(row.id,row);}
+ return [...byId.values()].sort((a,b)=>ts(b.last)-ts(a.last)||a.id.localeCompare(b.id));
+}
+    function renderSoftware(hardware,installations){const rows=softwareInventory(hardware,installations),body=$('softwareRows'),counts=new Map();body.replaceChildren();for(const i of rows){const tr=document.createElement('tr');const name=i.alias||i.name||'Anonymous tester';[name,i.id,i.version||'Not reported',i.build||'Not reported',i.os||'Not reported',i.last?time(i.last):'Unknown'].forEach(x=>tcell(tr,x));body.append(tr);const v=i.version||'Not reported';counts.set(v,(counts.get(v)||0)+1);}if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='No tester software reports yet.';tr.append(td);body.append(tr);}$('softwareCount').textContent=rows.length+' installations';$('softwareVersions').replaceChildren();for(const [v,n] of [...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))){const tag=document.createElement('span');tag.className='tag';tag.style.marginRight='8px';tag.style.display='inline-block';tag.style.marginBottom='6px';tag.textContent=v+' · '+n;$('softwareVersions').append(tag);}}
     function render(summary, hardware, errors) {
       const d = summary?.[0];
       if (!d) throw new Error('No dashboard summary was returned.');
@@ -198,7 +214,7 @@
         ]);
         if(!accessToken||current!==generation)return;
         diagnosticRows=diagnostics||[]; installationRows=installations||[];
-        render(summary,hardware,events); renderDiag();
+        render(summary,hardware,events); renderSoftware(hardware,installationRows); renderDiag();
         $('connection').textContent='Live · refreshed just now'; $('status').className='status'; $('status').textContent='Last updated '+new Date().toLocaleTimeString();
       } catch(error) {if(current!==generation)return;if(error.status===401||error.status===403){await signOut(false);$('loginError').textContent='Session expired or access denied. Sign in again.'}else{$('connection').textContent='Connection issue';$('status').className='status error';$('status').textContent=error.message+'. Check that the security migration is applied.'}}
       finally{busy=false;$('refresh').disabled=false}
@@ -210,7 +226,7 @@
       accessToken = ''; clearInterval(refreshTimer); refreshTimer = 0;
       $('metrics').replaceChildren(); $('operations').replaceChildren(); $('hardware').replaceChildren(); $('events').replaceChildren();
       diagnosticRows=[]; installationRows=[]; selectedTester=''; selectedFingerprint='';
-      $('diagRows').replaceChildren(); $('instRows').replaceChildren(); $('thRows').replaceChildren(); $('testerHistory').hidden=true; $('reportModal').close();
+      $('softwareRows').replaceChildren(); $('softwareVersions').replaceChildren(); $('softwareCount').textContent='0 installations'; $('diagRows').replaceChildren(); $('instRows').replaceChildren(); $('thRows').replaceChildren(); $('testerHistory').hidden=true; $('reportModal').close();
       $('connection').textContent = 'Signed out'; $('appView').hidden = true; $('loginView').hidden = false; $('password').value = '';
     }
 
