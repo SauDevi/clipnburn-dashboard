@@ -22,7 +22,34 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","url":"https://saudevi.github.io/clipnburn-dashboard/clipnburn-beta/","name":"ClipNBurn","operatingSystem":"Windows 10, Windows 11","applicationCategory":"MultimediaApplication","description":"Windows beta desktop app for finding Twitch VOD highlights, editing gaming clips, adding captions and generating social copy.","author":{"@type":"Person","name":"DevError101"}}</script>
 <style>
 :root{color-scheme:dark;--bg:#13111c;--surface:#1d1928;--line:#383047;--ink:#f6f2fa;--muted:#c4bdce;--accent:#c19aff;--button:#7040bd}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,sans-serif}main,header,footer{max-width:1180px;margin:auto;padding:24px}header{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line)}nav{display:flex;gap:18px;flex-wrap:wrap}a{color:var(--accent)}header a{text-decoration:none}h1{font-size:clamp(2.2rem,4.2vw,3.7rem);line-height:1.08;letter-spacing:-.055em;margin:16px 0}h2{font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.2;letter-spacing:-.025em}h3{font-size:1.14rem;margin:0 0 8px}p{color:var(--muted)}.hero{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:28px;padding:30px 0 24px}.hero img{width:100%;height:auto;max-width:400px;justify-self:center;object-fit:contain}.eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}.btn{display:inline-block;background:var(--button);border-radius:9px;padding:13px 22px;color:white;text-decoration:none;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px}.panel{padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:12px}section{padding:24px 0}details{border-top:1px solid var(--line);padding:16px 0}summary{font-weight:600;cursor:pointer}footer{border-top:1px solid var(--line);font-size:14px}a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:4px}@media(max-width:650px){.hero{grid-template-columns:1fr;padding:22px 0}.hero img{max-width:220px}header{align-items:flex-start;flex-direction:column}}
-.hero p{max-width:62ch}.hero .btn{margin-top:4px}.hero>div>p:last-child{margin-bottom:0}.guide{max-width:780px}.guide h1{font-size:clamp(2rem,4vw,3.25rem)}.guide h2{margin-top:28px}.guide section{padding:0}.guide p{max-width:75ch}.panel a{text-underline-offset:3px}.breadcrumb{font-size:14px;margin-bottom:10px}.sitebrand{color:var(--ink);font-weight:800}.guide-nav{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}@media(max-width:650px){.hero{gap:12px}.hero img{grid-row:1;max-width:190px}.hero h1{font-size:2.25rem}main,header,footer{padding:16px}nav{gap:12px}}.hero{min-height:0!important;padding-top:22px!important;padding-bottom:28px!important}.hero img{height:auto!important;max-height:280px;object-fit:contain}.beta-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.beta-actions .btn{margin:0}.email-address{overflow-wrap:anywhere}#beta-access{scroll-margin-top:20px}.secondary-btn{border:1px solid var(--line);border-radius:9px;padding:12px 16px;color:var(--ink);background:var(--surface);font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}</style>
+.hero p{max-width:62ch}.hero .btn{margin-top:4px}.hero>div>p:last-child{margin-bottom:0}.guide{max-width:780px}.guide h1{font-size:clamp(2rem,4vw,3.25rem)}.guide h2{margin-top:28px}.guide section{padding:0}.guide p{max-width:75ch}.panel a{text-underline-offset:3px}.breadcrumb{font-size:14px;margin-bottom:10px}.sitebrand{color:var(--ink);font-weight:800}.guide-nav{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}@media(max-width:650px){.hero{gap:12px}.hero img{grid-row:1;max-width:190px}.hero h1{font-size:2.25rem}main,header,footer{padding:16px}nav{gap:12px}}.hero{min-height:0!important;padding-top:22px!important;padding-bottom:28px!important}.hero img{height:auto!important;max-height:280px;object-fit:contain}.beta-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.beta-actions .btn{margin:0}.email-address{overflow-wrap:anywhere}#beta-access{scroll-margin-top:20px}.secondary-btn{border:1px solid var(--line);border-radius:9px;padding:12px 16px;color:var(--ink);background:var(--surface);font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+/* Beta form only */
+#beta-access .beta-form{max-width:780px;margin-top:20px}
+#beta-access .beta-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+#beta-access .beta-field{min-width:0;display:flex;flex-direction:column;gap:5px}
+#beta-access .beta-wide{grid-column:1/-1}
+#beta-access label,#beta-access legend{font-weight:600}
+#beta-access .beta-optional{font-size:13px;font-weight:400;color:var(--muted)}
+#beta-access input:not([type=radio]),#beta-access select,#beta-access textarea{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;line-height:1.4}
+#beta-access textarea{resize:vertical;min-height:100px}
+#beta-access input:focus-visible,#beta-access select:focus-visible,#beta-access textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#beta-access fieldset{border:0;margin:0;padding:0;min-width:0}
+#beta-access .beta-radio{display:flex;gap:24px;flex-wrap:wrap;margin-top:8px}
+#beta-access .beta-radio label{display:flex;align-items:center;gap:8px;font-weight:400;min-height:36px}
+#beta-access input[type=radio]{accent-color:var(--accent);width:18px;height:18px}
+#beta-access .beta-field-error{color:#ff9bbf;font-size:14px;line-height:1.4}
+#beta-access [aria-invalid=true]:not([type=radio]){border-color:#ff9bbf}
+#beta-access .beta-honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+#beta-access .beta-submit{font:inherit;font-weight:700;border:0;cursor:pointer;margin-top:20px}
+#beta-access .beta-submit:disabled{opacity:.65;cursor:not-allowed}
+#beta-access .beta-status{margin:16px 0 0;font-weight:600;overflow-wrap:anywhere}
+#beta-access .beta-status:empty{display:none}
+#beta-access .beta-status[data-state=error]{color:#ff9bbf}
+#beta-access .beta-status[data-state=success]{color:var(--accent)}
+#beta-access .beta-fallback{font-size:14px;margin-bottom:0;overflow-wrap:anywhere}
+#beta-access .beta-form[hidden]{display:none}
+@media(max-width:650px){#beta-access .beta-fields{grid-template-columns:minmax(0,1fr)}#beta-access .beta-submit{width:100%}}
+</style>
 </head>
 <body>
 <header><a class="sitebrand" href="https://saudevi.github.io/clipnburn-dashboard/clipnburn-beta/">ClipNBurn</a><nav aria-label="Main navigation"><a href="#features">Features</a><a href="#workflow">How it works</a><a href="#guides">Guides</a><a href="#faq">FAQ</a></nav></header>
@@ -40,8 +67,125 @@
 <details><summary>Can I turn Twitch clips into TikToks, Shorts and Reels?</summary><p>Yes. Use the vertical editing layout, captions and export workflow to prepare clips for these platforms.</p></details>
 <details><summary>Do I need to download an entire Twitch VOD?</summary><p>ClipNBurn is designed to acquire the media needed for its workflow rather than requiring you to manually download every full recording. Network access and Twitch permissions still apply.</p></details>
 <details><summary>Is ClipNBurn available for Mac?</summary><p>The current beta is designed for Windows 10 and 11.</p></details>
-<details><summary>How do I try ClipNBurn?</summary><p>Use the beta access section below to open Gmail, your email app, or copy the address.</p></details>
+<details><summary>How do I try ClipNBurn?</summary><p>Complete the beta access form below to request an invitation.</p></details>
 </section>
 <section class="panel"><h2>Find it. Clip it. Burn it.</h2><p>Fire content deserves good heat. Don’t let it burn into smoke.</p><a class="btn" href="#beta-access">Request beta access</a></section>
-<section class="panel" id="beta-access"><h2>Request free beta testing access</h2><p>Tell us your Twitch channel and that you would like to test the Windows beta. Beta access is arranged by email, not automatically granted.</p><div class="beta-actions"><a class="btn" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=clipnburn%40gmail.com&amp;su=ClipNBurn%20Beta%20Access&amp;body=Hi%20ClipNBurn%2C%0A%0AI%20would%20like%20to%20request%20beta%20access.%0A%0ATwitch%20channel%3A%20" target="_blank" rel="noopener noreferrer">Open Gmail &amp; request access</a><a class="secondary-btn" href="mailto:clipnburn@gmail.com?subject=ClipNBurn%20Beta%20Access">Open email app</a><button type="button" class="secondary-btn" id="copy-email">Copy email address</button></div><p class="email-address"><strong>clipnburn@gmail.com</strong></p><p id="copy-status" role="status"></p></section><script>document.getElementById('copy-email').addEventListener('click',async()=>{const e=document.getElementById('copy-status');try{await navigator.clipboard.writeText('clipnburn@gmail.com');e.textContent='Email address copied.'}catch{e.textContent='Select and copy clipnburn@gmail.com above.'}});</script></main><footer>Free beta information and creator documentation · ClipNBurn · Developed by @DevError101 · <a href="mailto:clipnburn@gmail.com">Contact</a></footer>
+<section class="panel" id="beta-access"><h2>Request free beta testing access</h2><p>Tell us a little about your stream to request access to the Windows beta. Beta access is arranged by email, not automatically granted.</p>
+<form id="beta-request-form" class="beta-form" method="post" novalidate>
+<div class="beta-fields">
+<div class="beta-field"><label for="beta-name">Name *</label><input id="beta-name" name="name" autocomplete="name" required maxlength="120" aria-describedby="beta-name-error"><small class="beta-field-error" id="beta-name-error" aria-live="polite"></small></div>
+<div class="beta-field"><label for="beta-email">Email *</label><input id="beta-email" name="email" type="email" autocomplete="email" required maxlength="254" aria-describedby="beta-email-error"><small class="beta-field-error" id="beta-email-error" aria-live="polite"></small></div>
+<div class="beta-field"><label for="beta-platform">Main platform *</label><select id="beta-platform" name="platform" required aria-describedby="beta-platform-error"><option value="">Select your platform</option><option>Twitch</option><option>YouTube</option><option>Kick</option><option>TikTok</option><option>Other</option></select><small class="beta-field-error" id="beta-platform-error" aria-live="polite"></small></div>
+<div class="beta-field"><label for="beta-channel">Channel link or handle *</label><input id="beta-channel" name="channel" required maxlength="300" placeholder="@yourchannel or channel URL" aria-describedby="beta-channel-error"><small class="beta-field-error" id="beta-channel-error" aria-live="polite"></small></div>
+<div class="beta-field beta-wide"><label for="beta-content">What do you stream? <span class="beta-optional">(optional)</span></label><input id="beta-content" name="content" maxlength="300" placeholder="Gaming, Just Chatting, creative content..."></div>
+<fieldset class="beta-field beta-wide" aria-describedby="beta-windows-error"><legend>Windows 10 or 11? *</legend><div class="beta-radio"><label><input type="radio" name="windows_ok" value="true" required> Yes</label><label><input type="radio" name="windows_ok" value="false" required> No</label></div><small class="beta-field-error" id="beta-windows-error" aria-live="polite"></small></fieldset>
+<div class="beta-field beta-wide"><label for="beta-notes">Anything you want us to know? <span class="beta-optional">(optional)</span></label><textarea id="beta-notes" name="notes" maxlength="2000" rows="4"></textarea></div>
+<div class="beta-honeypot" aria-hidden="true"><label for="beta-website">Leave this field empty</label><input id="beta-website" name="website" tabindex="-1" autocomplete="off"></div>
+</div>
+<button type="submit" class="btn beta-submit" id="beta-submit" disabled>Request beta access</button>
+</form>
+<p class="beta-status" id="beta-status" role="status" aria-live="polite" tabindex="-1"></p>
+<noscript><p>Enable JavaScript to submit your request, or use the email link below.</p></noscript>
+<p class="beta-fallback">Having trouble? Email <a href="mailto:clipnburn@gmail.com">clipnburn@gmail.com</a>.</p>
+</section>
+<script>
+(() => {
+  'use strict';
+  const endpoint = 'https://lyytuzvnkrtxxmtjpdje.supabase.co/rest/v1/beta_requests';
+  const key = 'sb_publishable_YzTmZ764UUqe4wcX08qzGA_X9C-SCpU';
+  const form = document.getElementById('beta-request-form');
+  const submit = document.getElementById('beta-submit');
+  const status = document.getElementById('beta-status');
+  const successMessage = "You're on the list 🔥 Your request just hit the heat. We'll email you when your beta spot is ready.";
+  const errorMessage = 'Something burned out on our end. Try again or email clipnburn@gmail.com.';
+  let sending = false, completed = false, requestId = null, previousPayload = null;
+  const fields = ['name','email','platform','channel','windows_ok'];
+  const controls = name => Array.from(form.querySelectorAll('[name="' + name + '"]'));
+  const errorNode = name => document.getElementById('beta-' + (name === 'windows_ok' ? 'windows' : name) + '-error');
+  function fieldError(name, message) {
+    errorNode(name).textContent = message;
+    controls(name).forEach(el => {
+      if (message) el.setAttribute('aria-invalid','true');
+      else el.removeAttribute('aria-invalid');
+    });
+  }
+  function showStatus(message,state) {
+    status.textContent = message;
+    status.dataset.state = state;
+  }
+  function success() {
+    completed = true;
+    form.hidden = true;
+    showStatus(successMessage,'success');
+    status.focus();
+  }
+  fields.forEach(name => controls(name).forEach(el => {
+    el.addEventListener('input', () => fieldError(name,''));
+    el.addEventListener('change', () => fieldError(name,''));
+  }));
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (sending || completed) return;
+    fields.forEach(name => fieldError(name,''));
+    showStatus('','');
+    const data = new FormData(form);
+    const value = name => String(data.get(name) || '').trim();
+    if (value('website')) return;
+    const name = value('name'), email = value('email'), platform = value('platform'), channel = value('channel'), windows = value('windows_ok');
+    const issues = {};
+    if (!name || name.length > 120) issues.name = 'Enter your name (up to 120 characters).';
+    if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !controls('email')[0].validity.valid) issues.email = 'Enter a valid email address.';
+    if (!['Twitch','YouTube','Kick','TikTok','Other'].includes(platform)) issues.platform = 'Select your main platform.';
+    if (!channel || channel.length > 300) issues.channel = 'Enter your channel link or handle (up to 300 characters).';
+    if (!['true','false'].includes(windows)) issues.windows_ok = 'Select Yes or No.';
+    if (Object.keys(issues).length) {
+      Object.entries(issues).forEach(([field,message]) => fieldError(field,message));
+      showStatus('Please correct the highlighted fields.','error');
+      controls(Object.keys(issues)[0])[0].focus();
+      return;
+    }
+    const payload = {name,email,platform,channel,content:value('content') || null,windows_ok:windows === 'true',notes:value('notes') || null};
+    if ((payload.content || '').length > 300 || (payload.notes || '').length > 2000) {
+      showStatus('Please shorten your optional answers.','error');
+      return;
+    }
+    sending = true;
+    submit.disabled = true;
+    submit.textContent = 'Sending…';
+    form.setAttribute('aria-busy','true');
+    const abort = new AbortController();
+    const timeout = setTimeout(() => abort.abort(),20000);
+    try {
+      const signature = JSON.stringify(payload);
+      if (signature !== previousPayload || !requestId) {
+        requestId = crypto.randomUUID();
+        previousPayload = signature;
+      }
+      const response = await fetch(endpoint,{
+        method:'POST',
+        headers:{apikey:key,'Content-Type':'application/json',Prefer:'return=minimal'},
+        body:JSON.stringify({id:requestId,...payload}),
+        signal:abort.signal
+      });
+      if (!response.ok) {
+        // A retry with the same random request ID may already have been saved.
+        const detail = await response.json().catch(() => ({}));
+        if (!(response.status === 409 && detail.code === '23505')) throw new Error('Submission failed');
+      }
+      success();
+    } catch {
+      showStatus(errorMessage,'error');
+    } finally {
+      clearTimeout(timeout);
+      sending = false;
+      form.removeAttribute('aria-busy');
+      if (!completed) {
+        submit.disabled = false;
+        submit.textContent = 'Request beta access';
+      }
+    }
+  });
+  submit.disabled = false;
+})();
+</script></main><footer>Free beta information and creator documentation · ClipNBurn · Developed by @DevError101 · <a href="mailto:clipnburn@gmail.com">Contact</a></footer>
 </body></html>
