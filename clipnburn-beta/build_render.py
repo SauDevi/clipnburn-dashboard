@@ -1,7 +1,7 @@
 """Build only public ClipNBurn pages; never serve the analytics dashboard."""
 from pathlib import Path
 from urllib.request import urlopen, Request
-import os, shutil, re, hashlib
+import os, shutil, re, hashlib, json, base64
 from xml.etree import ElementTree as ET
 
 src=Path("clipnburn-beta")
@@ -26,6 +26,18 @@ for p in src.rglob("*.html"):
     target.parent.mkdir(parents=True,exist_ok=True)
     h=p.read_text(encoding="utf-8").replace(old,origin).replace(logo,origin+"logo.png")
     target.write_text(h,encoding="utf-8")
+screenshots=out/"screenshots"
+screenshots.mkdir(exist_ok=True)
+count=0
+for n in range(1,5):
+    bundle=json.loads((src/f"screenshot-assets-{n}.json").read_text(encoding="utf-8"))
+    for name, encoded in bundle.items():
+        assert re.fullmatch(r"clipnburn-[a-z0-9-]+\.png", name), name
+        image=base64.b64decode(encoded,validate=True)
+        assert image.startswith(b"\x89PNG\r\n\x1a\n"), name
+        (screenshots/name).write_bytes(image)
+        count+=1
+assert count==16 and len(list(screenshots.glob("*.png")))==16
 sitemap=(src/"sitemap.xml").read_text(encoding="utf-8").replace(old,origin)
 ET.fromstring(sitemap)
 (out/"sitemap.xml").write_text(sitemap,encoding="utf-8")
