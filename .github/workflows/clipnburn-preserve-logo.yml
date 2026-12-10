@@ -1,0 +1,28 @@
+name: Preserve original ClipNBurn logo
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/clipnburn-preserve-logo.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy and verify the unchanged public logo
+        run: |
+          if [ -f clipnburn-beta/logo.png ]; then
+            echo '5d02d8d797885526fa4f2cdeb151af92d493f608f49bce940e9317e422f4170d  clipnburn-beta/logo.png' | sha256sum -c -
+            exit 0
+          fi
+          curl --fail --silent --show-error --max-time 30 --max-filesize 5000000 https://clipnburn.netlify.app/logo.png -o clipnburn-beta/logo.png
+          echo '5d02d8d797885526fa4f2cdeb151af92d493f608f49bce940e9317e422f4170d  clipnburn-beta/logo.png' | sha256sum -c -
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- clipnburn-beta/logo.png
+          git commit -m "Preserve original ClipNBurn logo in public site source"
+          git push origin HEAD:main
