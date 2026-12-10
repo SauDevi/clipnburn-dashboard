@@ -1,7 +1,7 @@
 """Build only public ClipNBurn pages; never serve the analytics dashboard."""
 from pathlib import Path
 from urllib.request import urlopen, Request
-import os, shutil, re
+import os, shutil, re, hashlib
 from xml.etree import ElementTree as ET
 
 src=Path("clipnburn-beta")
@@ -13,9 +13,13 @@ old="https://saudevi.github.io/clipnburn-dashboard/clipnburn-beta/"
 origin=os.environ.get("RENDER_EXTERNAL_URL","https://clipnburn.onrender.com").rstrip("/")+"/"
 assert origin.startswith("https://")
 logo="https://clipnburn.netlify.app/logo.png"
-with urlopen(Request(logo,headers={"User-Agent":"ClipNBurn-SiteBuild/1.0"}),timeout=30) as response:
-    data=response.read(5000001)
-assert data.startswith(b"\x89PNG\r\n\x1a\n") and len(data)<5000000, "Expected original logo PNG"
+local_logo=src/"logo.png"
+if local_logo.is_file():
+    data=local_logo.read_bytes()
+else:
+    with urlopen(Request(logo,headers={"User-Agent":"ClipNBurn-SiteBuild/1.0"}),timeout=30) as response:
+        data=response.read(5000001)
+assert hashlib.sha256(data).hexdigest()=="5d02d8d797885526fa4f2cdeb151af92d493f608f49bce940e9317e422f4170d", "Original logo hash mismatch"
 (out/"logo.png").write_bytes(data)
 for p in src.rglob("*.html"):
     target=out/p.relative_to(src)
