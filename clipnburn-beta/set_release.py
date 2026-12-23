@@ -25,7 +25,7 @@ LIVE = """<script data-release="live" data-version="">
     if (!answer.ok) return;
     const r = await answer.json(), shown = document.querySelector('script[data-release="live"]').dataset.version;
     if (!/^\\d{1,4}\\.\\d{1,4}\\.\\d{1,4}$/.test(r.version) || !/^[a-f0-9]{64}$/.test(r.sha256) || shown && number(r.version) <= number(shown)) return;
-    document.querySelectorAll('a[data-release="file"]').forEach(a => a.href = api + '?file=1');
+    document.querySelectorAll('a[data-release="file"]').forEach(a => { a.href = api + '?file=1'; a.textContent = 'Download ClipNBurn'; });
     document.querySelectorAll('[data-release="label"]').forEach(x => x.textContent = `Version ${r.version} (${Math.round(r.size / 1e6)} MB)`);
     document.querySelectorAll('[data-release="sha"]').forEach(x => { x.textContent = 'SHA-256 of the installer: ' + r.sha256; x.hidden = false; });
   } catch { /* offline or blocked: keep the page as it is */ }

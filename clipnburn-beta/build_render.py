@@ -24,15 +24,24 @@ else:
         data=response.read(5000001)
 assert hashlib.sha256(data).hexdigest()=="5d02d8d797885526fa4f2cdeb151af92d493f608f49bce940e9317e422f4170d", "Original logo hash mismatch"
 (out/"logo.png").write_bytes(data)
-# The published, signed release. Any problem stops this build, and Render keeps the last good site online.
+# The published, signed release. If any check fails no installer is offered: the button leads to the email form instead.
 release=None
+status="no installer: paid mode"
 if json.loads((src/"release.json").read_text(encoding="utf-8"))["mode"]=="free":
-    release,installer=fetch()
-    (out/"download").mkdir()
-    (out/"download"/"ClipNBurn-Beta-Setup.exe").write_bytes(installer)
+    try:
+        release,installer=fetch()
+        (out/"download").mkdir()
+        (out/"download"/"ClipNBurn-Beta-Setup.exe").write_bytes(installer)
+        status=f"installer checked: {release['version']} {release['size']} {release['sha256']}"
+    except Exception as problem:  # never let an unchecked file or a dead link reach the page
+        release=None
+        status=f"no installer: {type(problem).__name__} {getattr(problem,'code','')}".strip()
+    print(status)
+(out/"build-status.txt").write_text(status+"\n",encoding="utf-8")
 def show_release(h):
     if release is None:
-        return h
+        h=h.replace('data-release="file" href="'+origin+'#download">Download ClipNBurn</a>','data-release="file" href="'+origin+'#beta-access">Get notified</a>')
+        return h.replace('<span data-release="label">Latest version</span>','<span data-release="label">Download opens soon,</span>')
     h=h.replace('<span data-release="label">Latest version</span>',f'<span data-release="label">Version {release["version"]} ({round(release["size"]/1e6)} MB)</span>')
     h=h.replace('data-release="file" href="'+origin+'#download"','data-release="file" href="'+origin+'download/ClipNBurn-Beta-Setup.exe"')
     h=h.replace('data-release="sha" hidden></p>',f'data-release="sha">SHA-256 of the installer: {release["sha256"]}</p>')
@@ -66,6 +75,5 @@ assert (out/"index.html").is_file()
 assert 'id="beta-access"' in (out/"index.html").read_text()
 if release:
     assert f'data-version="{release["version"]}"' in (out/"index.html").read_text(encoding="utf-8")
-    print("Installer checked:",release["version"],release["size"],release["sha256"])
 print("Public site built:",origin)
 print("Public HTML pages:",len(list(out.rglob("*.html"))))
