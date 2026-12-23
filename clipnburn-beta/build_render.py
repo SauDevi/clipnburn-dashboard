@@ -24,7 +24,8 @@ else:
         data=response.read(5000001)
 assert hashlib.sha256(data).hexdigest()=="5d02d8d797885526fa4f2cdeb151af92d493f608f49bce940e9317e422f4170d", "Original logo hash mismatch"
 (out/"logo.png").write_bytes(data)
-# The published, signed release. If any check fails no installer is offered: the button leads to the email form instead.
+# Keep the legacy static installer path when a build can verify the latest release.
+# Every download button itself always uses the live, signed updater facade.
 release=None
 status="no installer: paid mode"
 if json.loads((src/"release.json").read_text(encoding="utf-8"))["mode"]=="free":
@@ -39,11 +40,14 @@ if json.loads((src/"release.json").read_text(encoding="utf-8"))["mode"]=="free":
     print(status)
 (out/"build-status.txt").write_text(status+"\n",encoding="utf-8")
 def show_release(h):
+    # A single permanent URL resolves the latest successfully published release at click time,
+    # even if JavaScript is blocked or the site has not rebuilt since that release.
+    download="https://lyytuzvnkrtxxmtjpdje.supabase.co/functions/v1/clipnburn-download?file=1"
+    h=h.replace('data-release="file" href="'+origin+'#download"','data-release="file" href="'+download+'"')
     if release is None:
-        h=h.replace('data-release="file" href="'+origin+'#download">Download ClipNBurn</a>','data-release="file" href="'+origin+'#beta-access">Get notified</a>')
-        return h.replace('<span data-release="label">Latest version</span>','<span data-release="label">Download opens soon,</span>')
+        # The live facade checks the signed manifest before offering the installer.
+        return h
     h=h.replace('<span data-release="label">Latest version</span>',f'<span data-release="label">Version {release["version"]} ({round(release["size"]/1e6)} MB)</span>')
-    h=h.replace('data-release="file" href="'+origin+'#download"','data-release="file" href="'+origin+'download/ClipNBurn-Beta-Setup.exe"')
     h=h.replace('data-release="sha" hidden></p>',f'data-release="sha">SHA-256 of the installer: {release["sha256"]}</p>')
     return h.replace('data-release="live" data-version=""',f'data-release="live" data-version="{release["version"]}"')
 for p in src.rglob("*.html"):
