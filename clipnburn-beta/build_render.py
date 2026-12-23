@@ -4,6 +4,8 @@ from urllib.request import urlopen, Request
 import os, shutil, re, hashlib, json, base64
 from xml.etree import ElementTree as ET
 
+from live_release import fetch
+
 src=Path("clipnburn-beta")
 out=Path("clipnburn-public")
 if out.exists():
@@ -21,10 +23,23 @@ else:
         data=response.read(5000001)
 assert hashlib.sha256(data).hexdigest()=="5d02d8d797885526fa4f2cdeb151af92d493f608f49bce940e9317e422f4170d", "Original logo hash mismatch"
 (out/"logo.png").write_bytes(data)
+# The published, signed release. Any problem stops this build, and Render keeps the last good site online.
+release=None
+if json.loads((src/"release.json").read_text(encoding="utf-8"))["mode"]=="free":
+    release,installer=fetch()
+    (out/"download").mkdir()
+    (out/"download"/"ClipNBurn-Beta-Setup.exe").write_bytes(installer)
+def show_release(h):
+    if release is None:
+        return h
+    h=h.replace('<span data-release="label">Latest version</span>',f'<span data-release="label">Version {release["version"]} ({round(release["size"]/1e6)} MB)</span>')
+    h=h.replace('data-release="sha" hidden></p>',f'data-release="sha">SHA-256 of the installer: {release["sha256"]}</p>')
+    return h.replace('data-release="live" data-version=""',f'data-release="live" data-version="{release["version"]}"')
 for p in src.rglob("*.html"):
     target=out/p.relative_to(src)
     target.parent.mkdir(parents=True,exist_ok=True)
     h=p.read_text(encoding="utf-8").replace(old,origin).replace(logo,origin+"logo.png")
+    h=show_release(h)
     target.write_text(h,encoding="utf-8")
 screenshots=out/"screenshots"
 screenshots.mkdir(exist_ok=True)
@@ -47,5 +62,8 @@ key="8433d1ec6298446bb64c07d7d0d10215"
 (out/"404.html").write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | ClipNBurn</title><body style="background:#13111c;color:#f6f2fa;font:18px system-ui;padding:3rem"><h1>Page not found</h1><a href="/" style="color:#c19aff">Return to ClipNBurn</a></body></html>',encoding="utf-8")
 assert (out/"index.html").is_file()
 assert 'id="beta-access"' in (out/"index.html").read_text()
+if release:
+    assert f'data-version="{release["version"]}"' in (out/"index.html").read_text(encoding="utf-8")
+    print("Installer checked:",release["version"],release["size"],release["sha256"])
 print("Public site built:",origin)
 print("Public HTML pages:",len(list(out.rglob("*.html"))))
