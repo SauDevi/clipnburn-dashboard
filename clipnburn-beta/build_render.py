@@ -1,9 +1,10 @@
 """Build only public ClipNBurn pages; never serve the analytics dashboard."""
 from pathlib import Path
 from urllib.request import urlopen, Request
-import os, shutil, re, hashlib, json, base64
+import os, shutil, re, hashlib, json, base64, sys
 from xml.etree import ElementTree as ET
 
+sys.path.insert(0,str(Path("clipnburn-beta").resolve()))  # also when the build command does not start this file directly
 from live_release import fetch
 
 src=Path("clipnburn-beta")
@@ -33,6 +34,7 @@ def show_release(h):
     if release is None:
         return h
     h=h.replace('<span data-release="label">Latest version</span>',f'<span data-release="label">Version {release["version"]} ({round(release["size"]/1e6)} MB)</span>')
+    h=h.replace('data-release="file" href="'+origin+'#download"','data-release="file" href="'+origin+'download/ClipNBurn-Beta-Setup.exe"')
     h=h.replace('data-release="sha" hidden></p>',f'data-release="sha">SHA-256 of the installer: {release["sha256"]}</p>')
     return h.replace('data-release="live" data-version=""',f'data-release="live" data-version="{release["version"]}"')
 for p in src.rglob("*.html"):

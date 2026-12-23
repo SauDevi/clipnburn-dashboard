@@ -11,7 +11,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CONFIG = HERE / "release.json"
-DOWNLOAD = "https://clipnburn.onrender.com/download/ClipNBurn-Beta-Setup.exe"
+# build_render.py points this at the installer it has just checked. The unbuilt copy only leads to the website.
+DOWNLOAD = "https://clipnburn.onrender.com/#download"
+DYNAMIC = ' data-release="file"'
 # Between two website builds a newer release can appear. This asks for it and changes the page in place.
 # If the answer is missing, nothing changes: the button keeps the installer checked by the last build.
 LIVE = """<script data-release="live" data-version="">
@@ -23,7 +25,7 @@ LIVE = """<script data-release="live" data-version="">
     if (!answer.ok) return;
     const r = await answer.json(), shown = document.querySelector('script[data-release="live"]').dataset.version;
     if (!/^\\d{1,4}\\.\\d{1,4}\\.\\d{1,4}$/.test(r.version) || !/^[a-f0-9]{64}$/.test(r.sha256) || shown && number(r.version) <= number(shown)) return;
-    document.querySelectorAll('a[href$="/download/ClipNBurn-Beta-Setup.exe"]').forEach(a => a.href = api + '?file=1');
+    document.querySelectorAll('a[data-release="file"]').forEach(a => a.href = api + '?file=1');
     document.querySelectorAll('[data-release="label"]').forEach(x => x.textContent = `Version ${r.version} (${Math.round(r.size / 1e6)} MB)`);
     document.querySelectorAll('[data-release="sha"]').forEach(x => { x.textContent = 'SHA-256 of the installer: ' + r.sha256; x.hidden = false; });
   } catch { /* offline or blocked: keep the page as it is */ }
@@ -61,7 +63,7 @@ def main() -> None:
             "author": {"@type": "Person", "name": "DevError101"}, "offers": offer}
     if not paid:
         data["downloadUrl"] = link
-    button = f'<a class="btn" href="{link}">{label}</a>'
+    button = f'<a class="btn"{"" if paid else DYNAMIC} href="{link}">{label}</a>'
     found = 0
     for path in HERE.rglob("*.html"):
         page = path.read_text(encoding="utf-8")
