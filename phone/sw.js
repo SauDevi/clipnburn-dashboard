@@ -1,5 +1,5 @@
 // Lets the app open without internet. The page itself is always fetched fresh when there is a connection.
-const NAME = 'phone-ae17102f', FILES = ["./","app.js?v=ae17102f","app.css?v=ae17102f","speech.js","manifest.webmanifest","anton.woff2","guy.woff2","icon-180.png","logo.webp","sora.woff2"];
+const NAME = 'phone-32d5f9cc', FILES = ["./","app.js?v=32d5f9cc","app.css?v=32d5f9cc","speech.js","manifest.webmanifest","anton.woff2","guy.woff2","icon-180.png","logo.webp","sora.woff2"];
 self.oninstall = e => { self.skipWaiting(); e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'}))))); };
 self.onactivate = e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('phone-') && n !== NAME).map(n => caches.delete(n)))).then(() => self.clients.claim()));
 self.onfetch = e => {
