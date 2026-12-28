@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>ClipNBurn web app</title>
+<meta name="theme-color" content="#0f0c18"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ClipNBurn">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="app.css?v=81020a52"></head>
+<body>
+<button id="menuBtn" type="button" aria-label="Open the menu" aria-controls="rail" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<aside id="rail"><img class="brand" src="logo.webp" alt="ClipNBurn" width="640" height="323"><nav id="menu" aria-label="Menu"><a href="#find" data-page="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Find streams</span></a><a href="#moments" data-page="moments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.6 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span>Moments</span></a><a href="#editor" data-page="editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg><span>Editor</span></a><a href="#start" data-page="start"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><span>My clips</span></a></nav><p class="railNote">Nothing is uploaded. Clips are made on this device.</p></aside>
+<div id="scrim" hidden></div>
+<div id="content">
+<section id="find" class="page" hidden><div class="pagehead"><h1>Find any Twitch stream</h1><p>Type a channel name and pick the stream to scan.</p></div>
+<form id="findForm" class="search" autocomplete="off"><input id="channel" type="text" inputmode="url" enterkeyhint="search" placeholder="Channel name, or a link to a stream" aria-label="Twitch channel name or stream link" autocapitalize="none" spellcheck="false"><button class="main" type="submit">Find</button></form>
+<p id="findNote" role="status"></p><div id="who" hidden></div><ul id="vods" class="cards"></ul></section>
+<section id="moments" class="page" hidden><div class="pagehead"><h1>Your best moments</h1><p id="vodTitle">Pick a stream in Find streams first.</p></div>
+<div id="scanBox" class="panel" hidden><label class="check"><input id="loud" type="checkbox"> Also listen for loud moments <small>Slower. Downloads about 70 MB for every hour of stream, so use Wi-Fi.</small></label>
+<label class="inline">Clip quality<select id="quality"><option value="720">720p, faster</option><option value="1080">Best</option></select></label>
+<button id="scan" class="main" type="button">Scan for highlights</button><button id="scanStop" type="button" hidden>Stop</button><div class="bar" id="scanBar" hidden><i></i></div><p id="scanNote" role="status"></p></div>
+<div id="tags" class="chips" hidden></div><ul id="found" class="moments"></ul></section>
+<section id="start" class="page" hidden><img src="logo.webp" alt="ClipNBurn" width="640" height="323">
+<h1>Open a clip from this device</h1><p>Your video stays on this phone. Nothing is uploaded.</p>
+<label class="big" for="file">Choose a clip</label><input id="file" type="file" accept="video/*,.mp4,.mov,.mkv,.webm" class="sr">
+<p id="startNote" role="status"></p>
+<div id="install" hidden><strong>Put it on your Home Screen</strong><ol><li>Open this page in Safari.</li><li>Tap the Share button.</li><li>Choose <b>Add to Home Screen</b>.</li></ol></div></section>
+<main id="editor" class="page" hidden>
+<div id="stage"><button id="back" type="button" aria-label="Back to moments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><p id="clipInfo"></p><canvas id="view" width="540" height="960" aria-label="Preview of your short"></canvas><button id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24"><path class="a" d="M7 4v16l13-8z"/><path class="b" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
+<div id="side">
+<div class="strip"><div id="thumbs" aria-hidden="true"></div><div id="shadeA"></div><div id="shadeB"></div><i id="head"></i><input id="from" type="range" min="0" step="0.05" aria-label="Start of the clip"><input id="to" type="range" min="0" step="0.05" aria-label="End of the clip"></div>
+<div id="times"><span id="tFrom"></span><b id="tLen"></b><span id="tTo"></span></div>
+<nav role="tablist" aria-label="Tools"><button role="tab" data-tab="layout">Layout</button><button role="tab" data-tab="headline">Headline</button><button role="tab" data-tab="captions">Captions</button><button role="tab" data-tab="save">Save</button></nav>
+<div class="pane" id="p-layout" role="tabpanel"><div class="pick" id="layouts"></div>
+<div id="camBox"><p>Move the box over the camera. Pull its corner to resize it.</p><div id="source"><canvas id="srcView"></canvas><div id="box" tabindex="0" role="application" aria-label="Camera area. Arrow keys move it, plus and minus resize it."><i></i></div></div></div>
+<label id="zoomRow">Zoom the gameplay<input id="zoom" type="range" min="1" max="3" step="0.02"></label><p class="hint">Drag the preview to move the gameplay.</p></div>
+<div class="pane" id="p-headline" role="tabpanel" hidden><label>Headline<input id="title" type="text" maxlength="70" placeholder="Type something catchy" autocomplete="off" enterkeyhint="done"></label><button type="button" id="idea">Suggest a headline</button><div class="pick" id="titleStyles"></div><label>Size<input id="titleSize" type="range" min="50" max="170" step="2"></label><label>Height<input id="titleY" type="range" min="6" max="94" step="0.5"></label></div>
+<div class="pane" id="p-captions" role="tabpanel" hidden>
+<div class="row"><button type="button" id="auto" class="main">Write captions for me</button><select id="lang" aria-label="Spoken language"><option value="english">English</option><option value="arabic">Arabic</option><option value="spanish">Spanish</option><option value="french">French</option><option value="german">German</option></select></div>
+<p id="capNote" role="status">The first time, this downloads a speech tool of about 80 MB. Use Wi-Fi.</p>
+<label>Words<textarea id="words" rows="4" placeholder="Or type what is said, and the words are spread over the clip."></textarea></label>
+<label class="check"><input id="swear" type="checkbox"> Swear filter <small>Covers swear words in the captions.</small></label><div class="pick" id="capStyles"></div><label>Size<input id="capSize" type="range" min="50" max="140" step="2"></label><label>Height<input id="capY" type="range" min="10" max="94" step="0.5"></label></div>
+<div class="pane" id="p-save" role="tabpanel" hidden><p id="saveNote" role="status"></p><div id="bar" hidden><i></i></div><button type="button" id="make" class="main">Make my short</button><button type="button" id="share" class="main" hidden>Save or share</button><button type="button" id="stop" hidden>Cancel</button><div id="post" hidden><p>Post it: save the video first, then open the upload page and pick it.</p><div class="posts"><a href="https://www.tiktok.com/tiktokstudio/upload" target="_blank" rel="noopener">TikTok</a><a href="https://www.youtube.com/upload" target="_blank" rel="noopener">YouTube Shorts</a><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram Reels</a><a href="https://x.com/compose/post" target="_blank" rel="noopener">X</a><a href="https://www.facebook.com/reels/create" target="_blank" rel="noopener">Facebook</a></div></div><button type="button" id="again">Back to moments</button></div>
+</div></main>
+</div>
+<video id="video" playsinline webkit-playsinline preload="auto"></video>
+<script type="module" src="app.js?v=81020a52"></script></body></html>

@@ -1,0 +1,1 @@
+Changed files of the ClipNBurn web app at clipnburn.com/phone/. Source: SauDevi/ClipNBurn branch web-app-twitch-scan, website/phone. The clipnburn-webapp Worker serves these four files at a fixed commit; all other /phone/ files come from the Pages site.
